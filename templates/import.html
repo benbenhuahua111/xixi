@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>导入 CSV</h2>
+<div class="card">
+  <p class="muted">支持列头（不区分顺序）：日期、方向、金额、手续费、币种、汇率到CNY、账户、类别、标签、备注。</p>
+  <form method="post" enctype="multipart/form-data" class="form">
+    <label>选择 CSV 文件 <input type="file" name="file" accept=".csv,text/csv" required></label>
+    <button class="btn" type="submit">开始导入</button>
+  </form>
+</div>
+{% if result %}<div class="flash info">导入完成：成功 {{ result.ok }} 条，跳过 {{ result.skip }} 条。</div>{% endif %}
+{% endblock %}

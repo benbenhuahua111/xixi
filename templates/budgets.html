@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>预算（{{ month }}）</h2>
+<form class="form" method="post">
+  <div class="grid three">
+    <label>月份 <input type="month" name="month" value="{{ month }}"></label>
+    <label>类别 <input type="text" name="category" placeholder="如：餐饮 / 广告 / 其他" required></label>
+    <label>预算金额 (CNY) <input type="number" name="limit_cny" step="0.01" required></label>
+  </div>
+  <button class="btn" type="submit">新增 / 更新预算</button>
+</form>
+
+<div class="card" style="margin-top:14px;">
+  <h4>当月预算进度</h4>
+  {% if items %}
+    {% for it in items %}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;">
+        <div class="chips"><span class="chip">{{ it.category }}</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-left:8px;">
+          {{ '%.2f'|format(it.spent_abs) }} / {{ '%.2f'|format(it.limit_cny) }} CNY
+        </div>
+      </div>
+      <div class="progress"><span style="width: {{ it.pct }}%"></span></div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">暂无预算项。</p>
+  {% endif %}
+</div>
+{% endblock %}

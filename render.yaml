@@ -1,0 +1,21 @@
+# Render Blueprint: Web + Managed PostgreSQL for Cloud Ledger
+databases:
+  - name: cloud-ledger-db
+    databaseName: cloudledger
+    plan: free
+
+services:
+  - type: web
+    name: cloud-ledger
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -k gthread -t 120 -b 0.0.0.0:$PORT app:app
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloud-ledger-db
+          property: connectionString

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>仪表盘</h2>
+
+{% if loss_alert %}
+<div class="flash danger">⚠️ 今日盈亏 {{ '%.2f'|format(today_pl) }} CNY，低于阈值 {{ '%.2f'|format(daily_loss_limit) }}。</div>
+{% endif %}
+
+<section class="grid two">
+  <div>
+    <h3>快速记账</h3>
+    <form class="form" method="post">
+      <div class="grid two">
+        <label>日期 <input type="date" name="date" value="{{ today_str }}"></label>
+        <label>方向
+          <select name="direction">
+            <option>支出</option><option>收入</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid three">
+        <label>金额 <input type="number" name="amount" step="0.01" required></label>
+        <label>手续费 <input type="number" name="fee" step="0.01" value="0"></label>
+        <label>币种
+          <select name="currency"><option>CNY</option><option>USD</option><option>EUR</option><option>HKD</option></select>
+        </label>
+      </div>
+      <div class="grid two">
+        <label>汇率到 CNY <input type="number" name="rate_to_cny" step="0.0001" value="1"></label>
+        <label>账户
+          <select name="account_id">
+            <option value="">（不指定）</option>
+            {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="grid two">
+        <label>新账户名（可选）<input type="text" name="new_account_name" placeholder="如：招行卡 / 证券账户"></label>
+        <label>类别 <input list="cat-list" name="category" placeholder="如：工资 / 销售 / 投资 / 其他">
+          <datalist id="cat-list"><option value="工资"></option><option value="销售"></option><option value="投资"></option><option value="其他"></option></datalist>
+        </label>
+      </div>
+      <label>标签（逗号分隔）<input type="text" name="tags" placeholder="如：项目A, 推广"></label>
+      <label>备注 <textarea name="note" rows="2"></textarea></label>
+      <button class="btn" type="submit">保存</button>
+    </form>
+  </div>
+
+  <div>
+    <h3>关键指标</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">今日盈亏</div><div class="kpi-value">{{ '%.2f'|format(today_pl) }} CNY</div></div>
+      <div class="kpi"><div class="kpi-label">7日累计</div><div class="kpi-value">{{ '%.2f'|format(week_pl) }} CNY</div></div>
+      <div class="kpi"><div class="kpi-label">本月累计</div><div class="kpi-value">{{ '%.2f'|format(month_pl) }} CNY</div></div>
+    </div>
+
+    <h3 style="margin-top:1rem;">类别占比（正净额）</h3>
+    <canvas id="catChart" height="200"></canvas>
+  </div>
+</section>
+
+<section class="grid two" style="margin-top:14px;">
+  <div class="card">
+    <h4>预算进度（{{ current_month }}）</h4>
+    {% if budgets %}
+      {% for b in budgets %}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;">
+          <div class="chips"><span class="chip">{{ b.category }}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-left:8px;">{{ '%.2f'|format(b.spent_abs) }} / {{ '%.2f'|format(b.limit_cny) }} CNY</div>
+        </div>
+        <div class="progress"><span style="width: {{ b.pct }}%"></span></div>
+      {% endfor %}
+      <div style="margin-top:8px;"><a class="btn btn-outline" href="{{ url_for('budgets', month=current_month) }}">管理预算</a></div>
+    {% else %}
+      <p class="muted">还没有为本月设置预算。<a href="{{ url_for('budgets', month=current_month) }}">去设置</a></p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h4>自动记账</h4>
+    {% if recurring_due > 0 %}
+      <p>有 <b>{{ recurring_due }}</b> 条周期记录到期待入账。</p>
+      <form method="post" action="{{ url_for('run_recurring') }}"><button class="btn" type="submit">一键入账</button></form>
+    {% else %}
+      <p class="muted">暂无到期的周期记录。</p>
+    {% endif %}
+    <p style="margin-top:8px;"><a class="btn btn-outline" href="{{ url_for('recurring') }}">管理周期记录</a></p>
+  </div>
+</section>
+
+<section>
+  <h3>最近 30 天（日盈亏 & 累计）</h3>
+  <canvas id="dailyChart" height="240"></canvas>
+</section>
+
+<section>
+  <h3>月度盈亏</h3>
+  <canvas id="monthChart" height="240"></canvas>
+</section>
+
+<script>
+  const css=getComputedStyle(document.documentElement);
+  const accent=css.getPropertyValue('--accent').trim()||'#72befe';
+  const accent2=css.getPropertyValue('--accent-2').trim()||'#9ad0ff';
+
+  const labels30 = {{ labels_30|tojson }};
+  const values30 = {{ values_30|tojson }};
+  const cumValues = {{ cum_values|tojson }};
+  const ctxDaily = document.getElementById('dailyChart').getContext('2d');
+  new Chart(ctxDaily, { type: 'bar',
+    data: { labels: labels30, datasets: [
+      {label:'日盈亏 (CNY)', data: values30, backgroundColor: accent2, borderColor: accent2},
+      {label:'累计 (CNY)', type:'line', data: cumValues, borderColor: accent, backgroundColor:'transparent'}
+    ]},
+    options:{ responsive:true, interaction:{mode:'index', intersect:false},
+      plugins:{ legend:{position:'top'} }, scales:{ y:{ beginAtZero:true } } }
+  });
+
+  const monthLabels = {{ month_labels|tojson }};
+  const monthValues = {{ month_values|tojson }};
+  new Chart(document.getElementById('monthChart').getContext('2d'), {
+    type:'bar', data:{ labels: monthLabels, datasets:[{label:'月度盈亏 (CNY)', data: monthValues, backgroundColor: accent2, borderColor: accent2}] },
+    options:{ responsive:true, scales:{ y:{ beginAtZero:true } } }
+  });
+
+  const catLabels = {{ cat_labels|tojson }};
+  const catValues = {{ cat_values|tojson }};
+  new Chart(document.getElementById('catChart').getContext('2d'), {
+    type:'doughnut',
+    data:{ labels: catLabels, datasets:[{ label:'类别占比 (正净额)', data: catValues, backgroundColor:[accent2, accent, '#c2e0ff', '#a6d1ff', '#8ec9ff','#76baf7'] }] },
+    options:{ responsive:true, plugins:{ legend:{ position:'right' } } }
+  });
+</script>
+{% endblock %}

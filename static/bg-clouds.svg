@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="240" viewBox="0 0 460 240">
+  <defs>
+    <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.75"/>
+    </linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="460" height="240" fill="none"/>
+  <g opacity="0.65" filter="url(#s)">
+    <circle cx="60" cy="70" r="26" fill="url(#g)"/>
+    <circle cx="86" cy="70" r="32" fill="url(#g)"/>
+    <circle cx="116" cy="72" r="24" fill="url(#g)"/>
+    <rect x="58" y="72" width="66" height="20" rx="10" fill="url(#g)"/>
+  </g>
+  <g opacity="0.6" filter="url(#s)">
+    <circle cx="220" cy="56" r="24" fill="url(#g)"/>
+    <circle cx="248" cy="58" r="28" fill="url(#g)"/>
+    <circle cx="278" cy="60" r="22" fill="url(#g)"/>
+    <rect x="218" y="62" width="62" height="18" rx="9" fill="url(#g)"/>
+  </g>
+  <g opacity="0.65" filter="url(#s)">
+    <circle cx="380" cy="78" r="24" fill="url(#g)"/>
+    <circle cx="406" cy="78" r="30" fill="url(#g)"/>
+    <circle cx="438" cy="80" r="22" fill="url(#g)"/>
+    <rect x="378" y="82" width="66" height="20" rx="10" fill="url(#g)"/>
+  </g>
+  <g opacity="0.65" filter="url(#s)">
+    <circle cx="100" cy="168" r="24" fill="url(#g)"/>
+    <circle cx="126" cy="170" r="30" fill="url(#g)"/>
+    <circle cx="158" cy="172" r="24" fill="url(#g)"/>
+    <rect x="98" y="174" width="66" height="20" rx="10" fill="url(#g)"/>
+  </g>
+  <g opacity="0.6" filter="url(#s)">
+    <circle cx="258" cy="148" r="26" fill="url(#g)"/>
+    <circle cx="286" cy="150" r="32" fill="url(#g)"/>
+    <circle cx="316" cy="152" r="24" fill="url(#g)"/>
+    <rect x="256" y="154" width="66" height="20" rx="10" fill="url(#g)"/>
+  </g>
+  <g opacity="0.65" filter="url(#s)">
+    <circle cx="398" cy="164" r="26" fill="url(#g)"/>
+    <circle cx="426" cy="164" r="32" fill="url(#g)"/>
+    <rect x="396" y="170" width="58" height="18" rx="9" fill="url(#g)"/>
+  </g>
+</svg>

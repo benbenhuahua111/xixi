@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>云朵账本 ☁️</h1>
+  <p>软萌蓝白风的记账与盈亏管理小站：登录、快速记账、预算、周期记账、图表与导出。</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('register') }}">创建账号</a>
+    <a class="btn btn-outline" href="{{ url_for('login') }}">已有账号？登录</a>
+  </div>
+</section>
+{% endblock %}

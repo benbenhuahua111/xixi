@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>云朵账本 ☁️</title>
+  <link rel="icon" href="{{ url_for('static', filename='bg-clouds.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const storedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
+    function toggleTheme(){ const cur=document.documentElement.dataset.theme; const next=cur==='dark'?'light':'dark'; document.documentElement.dataset.theme=next; localStorage.setItem('theme', next); }
+  </script>
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="{{ url_for('dashboard') }}">☁️ 云朵账本</a>
+    <nav class="menu">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}">仪表盘</a>
+        <a href="{{ url_for('entries') }}">流水</a>
+        <a href="{{ url_for('accounts') }}">账户</a>
+        <a href="{{ url_for('budgets') }}">预算</a>
+        <a href="{{ url_for('recurring') }}">自动记账</a>
+        <a href="{{ url_for('settings') }}">设置</a>
+        <a href="{{ url_for('import_csv') }}">导入</a>
+        <a href="{{ url_for('monthly_report') }}">报表</a>
+        <a href="{{ url_for('export_csv') }}">导出CSV</a>
+        <button class="btn btn-ghost" onclick="toggleTheme()">🌓 主题</button>
+        <a class="logout" href="{{ url_for('logout') }}">退出</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">登录</a>
+        <a href="{{ url_for('register') }}">注册</a>
+        <button class="btn btn-ghost" onclick="toggleTheme()">🌓 主题</button>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-list">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer container">
+  <div>© 云朵账本 · 自托管 Web App</div>
+</footer>
+</body>
+</html>

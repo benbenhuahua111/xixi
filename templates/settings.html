@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>设置</h2>
+<form class="form" method="post">
+  <div class="grid two">
+    <label>本位币（仅显示使用） <input type="text" name="base_currency" value="{{ pref.base_currency }}"></label>
+    <label>当日亏损告警阈值（CNY，负数） <input type="number" name="daily_loss_limit" step="0.01" value="{{ '%.2f'|format(pref.daily_loss_limit) }}"></label>
+  </div>
+  <div class="grid two" style="margin-top:12px;">
+    <label>飞书 Webhook（文本机器人 URL） <input type="text" name="feishu_webhook" value="{{ pref.feishu_webhook or '' }}"></label>
+    <label>企业微信 Webhook（文本机器人 URL） <input type="text" name="wecom_webhook" value="{{ pref.wecom_webhook or '' }}"></label>
+  </div>
+  <div class="grid one" style="margin-top:12px;">
+    <label>分类图标（JSON，例：{"餐饮":"🍱","广告":"📢"}）
+      <textarea name="category_icons" rows="3">{{ pref.category_icons }}</textarea>
+    </label>
+  </div>
+  <button class="btn" type="submit">保存</button>
+</form>
+<p class="muted">说明：净额仍以 CNY 计算；录入时可填汇率进行折算。Webhook 使用各平台“自定义机器人”的 URL。</p>
+{% endblock %}
