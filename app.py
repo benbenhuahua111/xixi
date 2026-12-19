@@ -328,8 +328,8 @@ def dashboard():
 @app.route("/entries")
 @login_required
 def entries():
-    page = int(request.args.get("page", 1)); per_page = 20
-    q = Entry.query.filter_by(user_id=current_user.id)
+    page = request.args.get("page", 1, type=int); per_page = 20
+    q = db.select(Entry).filter_by(user_id=current_user.id)
     start_date = request.args.get("start_date"); end_date = request.args.get("end_date")
     keyword = request.args.get("kw"); direction = request.args.get("dir")
     if start_date: q = q.filter(Entry.date >= datetime.strptime(start_date, "%Y-%m-%d").date())
